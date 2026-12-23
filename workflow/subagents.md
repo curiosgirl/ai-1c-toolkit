@@ -80,7 +80,7 @@ agents/                      # источник правды, нейтрален
 1. Параллельно, на незакоммиченных изменениях:
    - `onec-reviewer` с ограничением «запросы не проверять»;
    - `onec-query-auditor` - если в diff есть запросы;
-   - `onec-metadata-validator` - если в diff есть `*.mdo` или `*.form`;
+   - `onec-metadata-validator` - если в diff есть XML метаданных, `*.mdo` или формы;
    - `onec-bsp-checker` - если `{USES_BSP} = Да` и в diff есть вызовы общих модулей.
 2. `onec-verifier` - на все отчеты сразу, если в них есть CRITICAL или HIGH.
 3. Главный агент:

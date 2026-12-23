@@ -1,10 +1,16 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Проверка и исправление уникальности UUID в MDO-файлах конфигурации 1С.
+Проверка и исправление уникальности UUID в исходниках конфигурации 1С.
 
-Сканирует .mdo файлы, извлекает UUID из атрибутов uuid, typeId, valueTypeId
-и находит дубликаты - межфайловые (коллизии между объектами) и опционально
+Поддерживает два формата:
+- EDT: файлы .mdo, UUID в атрибутах uuid, typeId, valueTypeId;
+- выгрузка Конфигуратора: файлы .xml, UUID в атрибуте uuid и в элементах
+  xr:TypeId и xr:ValueId.
+
+ConfigDumpInfo.xml не сканируется: его идентификаторы повторяют UUID метаданных.
+
+Находит дубликаты - межфайловые (коллизии между объектами) и опционально
 внутрифайловые.
 
 Использование:
@@ -17,7 +23,7 @@
                      (по умолчанию скрыты - в 1С uuid объекта часто
                      совпадает с typeId в producedTypes того же файла)
 
-Принимает файлы и папки. Папки сканируются рекурсивно (*.mdo).
+Принимает файлы и папки. Папки сканируются рекурсивно (*.mdo и *.xml).
 Код выхода: 0 - дубликатов нет (или все исправлены), 1 - есть дубликаты.
 """
 
@@ -28,24 +34,38 @@ from collections import defaultdict
 from pathlib import Path
 
 
+UUID_VALUE = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 UUID_PATTERN = re.compile(
-    r'\b(uuid|typeId|valueTypeId)="([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})"'
+    r'\b(uuid|typeId|valueTypeId)="(' + UUID_VALUE + r')"'
 )
+DUMP_ELEMENT_PATTERN = re.compile(
+    r"<(?:xr:)?(TypeId|ValueId)>(" + UUID_VALUE + r")</(?:xr:)?(?:TypeId|ValueId)>"
+)
+SKIP_XML_NAMES = {"configdumpinfo.xml"}
 
 FLAGS = {"--fix", "--include-intra"}
 
 
+def is_metadata_file(path):
+    suffix = path.suffix.lower()
+    if suffix == ".mdo":
+        return True
+    if suffix == ".xml" and path.name.lower() not in SKIP_XML_NAMES:
+        return True
+    return False
+
+
 def collect_mdo_files(paths):
-    """Собрать список .mdo файлов из указанных путей."""
+    """Собрать файлы метаданных EDT (.mdo) и выгрузки Конфигуратора (.xml)."""
     mdo_files = []
     for p in paths:
         path = Path(p)
-        if path.is_file() and path.suffix.lower() == ".mdo":
+        if path.is_file() and is_metadata_file(path):
             mdo_files.append(path)
         elif path.is_dir():
-            mdo_files.extend(path.rglob("*.mdo"))
+            mdo_files.extend(item for item in path.rglob("*") if item.is_file() and is_metadata_file(item))
         else:
-            print(f"ПРЕДУПРЕЖДЕНИЕ: пропущен '{p}' - не файл и не папка", file=sys.stderr)
+            print(f"ПРЕДУПРЕЖДЕНИЕ: пропущен '{p}' - не файл метаданных и не папка", file=sys.stderr)
     return sorted(set(mdo_files))
 
 
@@ -59,6 +79,8 @@ def scan_file(filepath):
                     attr_name = match.group(1)
                     uuid_value = match.group(2).lower()
                     entries.append((uuid_value, attr_name, line_num))
+                for match in DUMP_ELEMENT_PATTERN.finditer(line):
+                    entries.append((match.group(2).lower(), match.group(1), line_num))
     except (OSError, UnicodeDecodeError) as e:
         print(f"ПРЕДУПРЕЖДЕНИЕ: ошибка чтения '{filepath}': {e}", file=sys.stderr)
     return entries
@@ -70,7 +92,7 @@ def find_duplicates(paths, include_intra=False):
     mdo_files = collect_mdo_files(paths)
 
     if not mdo_files:
-        print("Не найдено .mdo файлов по указанным путям.", file=sys.stderr)
+        print("Не найдено файлов метаданных (.mdo или .xml) по указанным путям.", file=sys.stderr)
         return {}, 0
 
     for filepath in mdo_files:
@@ -141,21 +163,24 @@ def fix_duplicates(duplicates, base_dir=None):
             if idx >= len(lines):
                 continue
             for old_uuid, new_uuid, attr in repls:
-                old_frag = f'{attr}="{old_uuid}"'
-                new_frag = f'{attr}="{new_uuid}"'
-                if old_frag.lower() in lines[idx].lower():
-                    # Замена с учетом регистра в файле
+                if attr in ("TypeId", "ValueId"):
+                    pattern = re.compile(
+                        r"(<(?:xr:)?" + attr + r">)" + re.escape(old_uuid) + r"(</(?:xr:)?" + attr + r">)",
+                        re.IGNORECASE,
+                    )
+                    new_line = pattern.sub(r"\g<1>" + new_uuid + r"\g<2>", lines[idx], count=1)
+                else:
                     pattern = re.compile(
                         re.escape(f'{attr}="') + re.escape(old_uuid) + re.escape('"'),
                         re.IGNORECASE,
                     )
                     new_line = pattern.sub(f'{attr}="{new_uuid}"', lines[idx], count=1)
-                    if new_line != lines[idx]:
-                        lines[idx] = new_line
-                        changed = True
-                        fixed_count += 1
-                        rel = format_path(filepath, base_dir)
-                        print(f"  {rel}:{line_num}  [{attr}]  {old_uuid} -> {new_uuid}")
+                if new_line != lines[idx]:
+                    lines[idx] = new_line
+                    changed = True
+                    fixed_count += 1
+                    rel = format_path(filepath, base_dir)
+                    print(f"  {rel}:{line_num}  [{attr}]  {old_uuid} -> {new_uuid}")
 
         if changed:
             try:

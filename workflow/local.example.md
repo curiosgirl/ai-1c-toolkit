@@ -58,7 +58,7 @@
 | Функциональная роль | Назначение | Доступные варианты реализации | Текущее значение в вашей среде |
 |---|---|---|---|
 | `bsl-diagnostics` | Статический анализ BSL/OS, синтакс-контроль | `user-bsl-mcp` (инструмент `analyze_file`), CLI `bsl-language-server`, `platform-check` (синтакс-контроль 1С) или `none` | `user-bsl-mcp` |
-| `metadata-provider` | Чтение структуры метаданных конфигурации и типов | `edt-files` (прямое чтение `*.mdo` по `{EDT_PROJECT_FORMAT}`), специализированный MCP-сервер метаданных | `edt-files` |
+| `metadata-provider` | Чтение структуры метаданных конфигурации и типов | `source-files` (прямое чтение XML выгрузки Конфигуратора или `*.mdo` по `{SOURCE_ROOT}`), специализированный MCP-сервер метаданных | `source-files` |
 | `platform-docs` | Поиск по синтакс-помощнику платформы 1С | `v8-platform-docs` (MCP-сервер пакета, `tools/v8-platform-docs/README.md`), `builtin` (базовые знания агента и правила `rules/`) | `builtin` |
 | `git-host` | Операции с MR/PR: diff, список файлов, публикация заметок ревью | `user-gitlab` (GitLab MCP), `gh` (GitHub CLI / MCP), `local-git` (консольный git diff без хостинга) | `user-gitlab` |
 | `task-tracker` | Получение требований, критериев приемки и комментариев к задаче | `user-jira` (Jira MCP), `youtrack-mcp`, `kaiten-mcp`, `github-issues`, `manual` (из текста запроса) | `user-jira` |
