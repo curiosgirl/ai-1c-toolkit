@@ -1,6 +1,6 @@
 ---
 description: Стандарты разработки 1С:Предприятие (BSL, EDT, БСП)
-globs: "**/*.bsl,**/*.os,**/*.mdo,**/*.xml"
+globs: "**/*.bsl,**/*.os,**/*.mdo,**/*.xml,**/Ext/Form.xml"
 alwaysApply: false
 ---
 

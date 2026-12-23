@@ -34,7 +34,7 @@
 | Зоны кода, архитектура репозитория, правила тестов | `rules/project-context.md` | - |
 | Разработка модульных и интеграционных тестов YAxUnit | `rules/project-context.md` (раздел «Тесты на YAxUnit») | `skills/yaxunit-tests/SKILL.md` |
 | BDD-тестирование, разработка и валидация сценариев Vanessa | `rules/project-context.md` | `skills/vanessa-bdd/SKILL.md` |
-| Метаданные EDT: создание объектов, целостность MDO, валидация UUID | `rules/metadata-naming.md`, `project-profile.md` | `skills/edt-metadata/SKILL.md` |
+| Метаданные: выгрузка Конфигуратора или EDT, регистрация объектов, валидация UUID | `rules/metadata-naming.md`, `project-profile.md` | `skills/edt-metadata/SKILL.md` |
 | Программный интерфейс БСП: поиск модулей, методов, сигнатур | `rules/architecture.md`, `project-profile.md` | `skills/bsp-api/SKILL.md` |
 | Архитектурные паттерны БСП: длительные операции, печать, фоновые задания | `rules/architecture.md` | `skills/bsp-patterns/SKILL.md` |
 | Ветки, Merge Request / Pull Request, запреты на push | `workflow/git-workflow.md` | - |
@@ -54,7 +54,7 @@
 | `onec-explorer` | `agents/onec-explorer.md` | Разведка перед доработкой: цепочки вызовов, места использования, подписки, перехваты в расширениях |
 | `onec-reviewer` | `agents/onec-reviewer.md` | Код-ревью diff перед коммитом и MR/PR |
 | `onec-query-auditor` | `agents/onec-query-auditor.md` | Аудит запросов в модулях или diff |
-| `onec-metadata-validator` | `agents/onec-metadata-validator.md` | Целостность `*.mdo` и `Form.form`, дубликаты UUID |
+| `onec-metadata-validator` | `agents/onec-metadata-validator.md` | Целостность XML выгрузки Конфигуратора или `*.mdo` EDT, дубликаты UUID |
 | `onec-bsp-checker` | `agents/onec-bsp-checker.md` | Проверка вызовов БСП по справочнику `bsp-api.py` |
 | `onec-verifier` | `agents/onec-verifier.md` | Независимая перепроверка отчетов субагентов, финальный шаг конвейера |
 
@@ -82,7 +82,7 @@
 | Роль | Назначение | Действия при отсутствии инструмента |
 |---|---|---|
 | `bsl-diagnostics` | Проверка синтаксиса и статический анализ BSL (BSL LS `analyze_file`) | Запуск CLI `bsl-language-server`, скриптов синтакс-контроля проекта или ручной аудит по `rules/coding-standards.md` с фиксацией в отчете |
-| `metadata-provider` | Чтение структуры метаданных конфигурации и расширений | Анализ дескрипторов метаданных `*.mdo` и исходников в каталоге EDT |
+| `metadata-provider` | Чтение структуры метаданных конфигурации и расширений | Анализ `Configuration.xml` и `*.xml` выгрузки Конфигуратора либо дескрипторов `*.mdo` проекта EDT |
 | `platform-docs` | Справка по API платформы и типам данных (в пакете: MCP-сервер `tools/v8-platform-docs/`) | Использование синтакс-помощника платформы, документации ИТС и параметров `{PLATFORM_VERSION}` |
 | `git-host` | Операции с MR/PR (GitLab / GitHub) | Консольные команды `git` (или `gh`), ручное чтение веток и формирование отчета в markdown |
 | `task-tracker` | Получение требований и критериев задачи (Jira, YouTrack, Kaiten) | Получение требований и критериев приемки из вводного сообщения пользователя |

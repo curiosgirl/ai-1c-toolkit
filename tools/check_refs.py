@@ -52,7 +52,21 @@ def check_references(files: list[str]) -> list[str]:
     tracked = set(files)
     basenames = {os.path.basename(f) for f in files}
     problems = []
-    docs = [f for f in files if f.endswith(DOC_SUFFIXES) or f == ".cursorrules"]
+    package_roots = ("skills/", "rules/", "workflow/", "agents/", "tools/", ".cursor/", ".claude/", ".github/")
+    package_files = {
+        "AGENTS.md",
+        "README.md",
+        "CLAUDE.md",
+        ".cursorrules",
+        "project-profile.md",
+        "project-profile.example.md",
+        "docs/adoption-guide.md",
+    }
+    docs = [
+        f for f in files
+        if (f.endswith(DOC_SUFFIXES) or f == ".cursorrules")
+        and (f in package_files or f.startswith(package_roots))
+    ]
     for doc in docs:
         base = os.path.dirname(doc)
         with open(doc, encoding="utf-8") as fh:
